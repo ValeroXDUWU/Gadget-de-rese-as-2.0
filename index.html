@@ -1,33 +1,141 @@
-<div style="font-family:sans-serif; max-width:500px; margin:auto; color:white;">
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Reseñas</title>
+
+<style>
+body{
+  margin:0;
+  font-family: 'Segoe UI', sans-serif;
+  background: linear-gradient(135deg, #0f0f0f, #1a1a2e);
+  color:white;
+}
+
+.container{
+  max-width:500px;
+  margin:40px auto;
+  padding:20px;
+  background: rgba(255,255,255,0.05);
+  border-radius:20px;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 0 20px rgba(0,0,0,0.5);
+}
+
+h2{
+  text-align:center;
+  margin-bottom:20px;
+}
+
+input, textarea{
+  width:100%;
+  padding:12px;
+  margin:8px 0;
+  border-radius:12px;
+  border:none;
+  outline:none;
+  background:#1f1f1f;
+  color:white;
+}
+
+button{
+  width:100%;
+  padding:12px;
+  border:none;
+  border-radius:12px;
+  background: linear-gradient(45deg, #ff0055, #ff7a00);
+  color:white;
+  font-weight:bold;
+  cursor:pointer;
+  transition:0.3s;
+}
+
+button:hover{
+  transform:scale(1.05);
+}
+
+.review{
+  background:#1a1a1a;
+  margin-top:10px;
+  padding:12px;
+  border-radius:12px;
+  animation:fadeIn 0.3s ease;
+}
+
+.name{
+  font-weight:bold;
+  color:#ff7a00;
+}
+
+.stars{
+  color:gold;
+  margin:5px 0;
+}
+
+.star-select span{
+  font-size:22px;
+  cursor:pointer;
+  color:gray;
+}
+
+.star-select span.active{
+  color:gold;
+}
+
+@keyframes fadeIn{
+  from{opacity:0; transform:translateY(10px);}
+  to{opacity:1; transform:translateY(0);}
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
   <h2>⭐ Reseñas</h2>
 
-  <input id="name" placeholder="Tu nombre" 
-    style="width:100%; padding:10px; margin:5px 0; border-radius:10px; border:none;">
+  <input id="name" placeholder="Tu nombre">
 
-  <textarea id="comment" placeholder="Escribe tu reseña"
-    style="width:100%; padding:10px; margin:5px 0; border-radius:10px; border:none;"></textarea>
+  <div class="star-select" id="stars">
+    <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
+  </div>
 
-  <button onclick="addReview()" 
-    style="padding:10px 20px; border:none; border-radius:10px; background:#ff0055; color:white;">
-    Publicar
-  </button>
+  <textarea id="comment" placeholder="Escribe tu reseña"></textarea>
 
-  <div id="reviews" style="margin-top:20px;"></div>
+  <button onclick="addReview()">Publicar</button>
+
+  <div id="reviews"></div>
 </div>
 
 <script>
+let rating = 0;
+const stars = document.querySelectorAll("#stars span");
+
+stars.forEach((star, index) => {
+  star.onclick = () => {
+    rating = index + 1;
+    updateStars();
+  };
+});
+
+function updateStars(){
+  stars.forEach((star, i) => {
+    star.classList.toggle("active", i < rating);
+  });
+}
+
 function addReview(){
   let name = document.getElementById("name").value;
   let comment = document.getElementById("comment").value;
 
-  if(!name || !comment){
+  if(!name || !comment || rating === 0){
     alert("Completa todo");
     return;
   }
 
   let reviews = JSON.parse(localStorage.getItem("reviews") || "[]");
 
-  reviews.push({name, comment});
+  reviews.unshift({name, comment, rating});
   localStorage.setItem("reviews", JSON.stringify(reviews));
 
   showReviews();
@@ -39,10 +147,13 @@ function showReviews(){
   container.innerHTML = "";
 
   reviews.forEach(r => {
+    let stars = "★".repeat(r.rating) + "☆".repeat(5 - r.rating);
+
     container.innerHTML += `
-      <div style="background:#1a1a1a; padding:10px; margin:5px; border-radius:10px;">
-        <b>${r.name}</b><br>
-        ${r.comment}
+      <div class="review">
+        <div class="name">${r.name}</div>
+        <div class="stars">${stars}</div>
+        <div>${r.comment}</div>
       </div>
     `;
   });
@@ -50,3 +161,6 @@ function showReviews(){
 
 showReviews();
 </script>
+
+</body>
+</html>
