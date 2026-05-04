@@ -1,0 +1,52 @@
+<div style="font-family:sans-serif; max-width:500px; margin:auto; color:white;">
+  <h2>⭐ Reseñas</h2>
+
+  <input id="name" placeholder="Tu nombre" 
+    style="width:100%; padding:10px; margin:5px 0; border-radius:10px; border:none;">
+
+  <textarea id="comment" placeholder="Escribe tu reseña"
+    style="width:100%; padding:10px; margin:5px 0; border-radius:10px; border:none;"></textarea>
+
+  <button onclick="addReview()" 
+    style="padding:10px 20px; border:none; border-radius:10px; background:#ff0055; color:white;">
+    Publicar
+  </button>
+
+  <div id="reviews" style="margin-top:20px;"></div>
+</div>
+
+<script>
+function addReview(){
+  let name = document.getElementById("name").value;
+  let comment = document.getElementById("comment").value;
+
+  if(!name || !comment){
+    alert("Completa todo");
+    return;
+  }
+
+  let reviews = JSON.parse(localStorage.getItem("reviews") || "[]");
+
+  reviews.push({name, comment});
+  localStorage.setItem("reviews", JSON.stringify(reviews));
+
+  showReviews();
+}
+
+function showReviews(){
+  let reviews = JSON.parse(localStorage.getItem("reviews") || "[]");
+  let container = document.getElementById("reviews");
+  container.innerHTML = "";
+
+  reviews.forEach(r => {
+    container.innerHTML += `
+      <div style="background:#1a1a1a; padding:10px; margin:5px; border-radius:10px;">
+        <b>${r.name}</b><br>
+        ${r.comment}
+      </div>
+    `;
+  });
+}
+
+showReviews();
+</script>
